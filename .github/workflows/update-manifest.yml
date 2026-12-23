@@ -1,0 +1,44 @@
+name: 自动更新 apks.json
+
+on:
+  push:
+    branches: [main]
+    paths: ['APK/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-manifest
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 安装解析工具
+        run: pip install androguard==4.1.4
+
+      - name: 重新生成清单
+        run: python tools/update_manifest.py
+
+      - name: 检查签名、版本号和架构
+        run: python tools/check_manifest.py
+
+      - name: 提交清单
+        run: |
+          git diff --quiet -- apks.json && { echo "清单无变化"; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: 自动更新 apks.json" -- apks.json
+          git pull --rebase origin main
+          git push origin HEAD:main
