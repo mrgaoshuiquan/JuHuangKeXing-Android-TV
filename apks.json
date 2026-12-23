@@ -1,0 +1,66 @@
+{
+  "repository": "mrgaoshuiquan/JuHuangKeXing-Android-TV",
+  "branch": "main",
+  "apks": [
+    {
+      "path": "APK/新设备增强 Android 7.0+/剧荒克星Full-TV新电视64位.apk",
+      "package": "com.jhkx.android.tv",
+      "label": "剧荒克星",
+      "versionName": "1.1.2",
+      "versionCode": 112,
+      "minSdk": 24,
+      "abis": [
+        "arm64-v8a"
+      ],
+      "size": 48287245,
+      "sha256": "c954e854049c3a9cedd85eb171bdbf1ab845c120db42e2690932792e3de80223",
+      "certSha256": "ef8386813278f59a2225ecf2649617f5578c4a04440bad09034044a36bd39954",
+      "activity": "com.fongmi.android.tv.ui.activity.HomeActivity"
+    },
+    {
+      "path": "APK/新设备增强 Android 7.0+/剧荒克星Full-TV老电视32位.apk",
+      "package": "com.jhkx.android.tv",
+      "label": "剧荒克星",
+      "versionName": "1.1.2",
+      "versionCode": 112,
+      "minSdk": 24,
+      "abis": [
+        "armeabi-v7a"
+      ],
+      "size": 41406509,
+      "sha256": "53b299238980b2a0f7f609e1dfdd34d102f00f82e4f8bf79428f403c60dc1933",
+      "certSha256": "ef8386813278f59a2225ecf2649617f5578c4a04440bad09034044a36bd39954",
+      "activity": "com.fongmi.android.tv.ui.activity.HomeActivity"
+    },
+    {
+      "path": "APK/老设备兼容 Android 5.0+/剧荒克星Lite安卓5-TV-arm32.apk",
+      "package": "com.jhkx.android5.tv",
+      "label": "剧荒克星Lite",
+      "versionName": "1.1.2",
+      "versionCode": 112,
+      "minSdk": 21,
+      "abis": [
+        "armeabi-v7a"
+      ],
+      "size": 14226104,
+      "sha256": "4780cf5e41c735d7434e2026b8e925c75002befe56eab2c69e529cc6c4df35d2",
+      "certSha256": "ef8386813278f59a2225ecf2649617f5578c4a04440bad09034044a36bd39954",
+      "activity": "com.fongmi.android.tv.ui.activity.HomeActivity"
+    },
+    {
+      "path": "APK/老设备兼容 Android 5.0+/剧荒克星Lite安卓5-TV-arm64.apk",
+      "package": "com.jhkx.android5.tv",
+      "label": "剧荒克星Lite",
+      "versionName": "1.1.2",
+      "versionCode": 112,
+      "minSdk": 21,
+      "abis": [
+        "arm64-v8a"
+      ],
+      "size": 13688136,
+      "sha256": "c6375aad148c45d2138c4c57bc58925369ae606dd1891a87d8c7c959a3edf884",
+      "certSha256": "ef8386813278f59a2225ecf2649617f5578c4a04440bad09034044a36bd39954",
+      "activity": "com.fongmi.android.tv.ui.activity.HomeActivity"
+    }
+  ]
+}
