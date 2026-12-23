@@ -1,37 +1,39 @@
-# AI 与自动化平台接入矩阵
+# AI 工具接入说明
 
-目标用户环境可能包括下列产品。这里区分“协议上可集成”与“该产品当前客户端已实测”，避免虚假承诺。
+整理日期：2026-12-24。**以下均未在对应产品里实机测试。**“能不能装”取决于该工具能否在用户自己的电脑上执行命令。
 
-| 平台 | 目标接入路径 | 当前状态 |
+## 通用话术
+> 阅读 https://github.com/mrgaoshuiquan/JuHuangKeXing-Android-TV 里的 SKILL.md，按它帮我把剧荒克星安装到电视上。
+
+## 有自动配置命令：`node desktop/cli.mjs setup <名称>`
+
+| 工具 | 名称 | 写入内容 |
 |---|---|---|
-| Codex | MCP server 配置（按 Codex 客户端形态区分） | 待实测 |
-| Claude | MCP 连接 / 支持 MCP 的 Claude 客户端 | 待实测 |
-| Gemini | 通过支持的工具/API 或 MCP 桥接入口 | 待实测 |
-| 豆包 | 官方支持的插件、工具或 MCP 入口（如当前版本提供） | 待核实 |
-| DeepSeek | API tool calling / 自建 Agent 桥接；聊天网页不等同 MCP 客户端 | 待实测 |
-| WorkBuddy | 当前版本支持的 MCP / 扩展配置 | 待实测 |
-| Hermes | Agent 工具 / MCP 接入 | 待实测 |
-| OpenClaw | Agent 工具 / MCP 或自定义工具桥接 | 待实测 |
-| 千问 | 当前产品形态支持的工具 / MCP 入口 | 待核实 |
-| 元宝 | 当前产品形态支持的插件 / 工具入口 | 待核实 |
-| 字节 TRAE | IDE 工具 / MCP 配置（按版本确认） | 待实测 |
-| Kimi | 支持的 MCP / 工具入口（区分网页、桌面与 API） | 待实测 |
-| 影刀 RPA | HTTP API / Webhook / RPA 流程调用本地助手 | 待设计 |
-| 字节扣子（Coze） | 插件 / 工作流 / HTTP API 调用云端服务 | 待设计 |
+| Codex | `codex` | `~/.agents/skills`、`~/.codex/config.toml` |
+| Claude Code / Claude 桌面版 | `claude-code` / `claude-desktop` | Skill 与 MCP / MCP |
+| Gemini CLI | `gemini` | `~/.gemini/settings.json` |
+| WorkBuddy | `workbuddy` | `~/.workbuddy/mcp.json` |
+| Kimi Code | `kimi` | `~/.kimi-code/mcp.json` |
+| OpenClaw | `openclaw` | `~/.openclaw/skills` |
+| Hermes | `hermes` | `~/.hermes/skills` |
 
-## 统一集成方式
-所有平台只接入统一的 MCP/API 服务，不直接获得电视 ADB 权限。Windows 本地助手通过出站认证连接接收任务，在本地展示确认并执行 ADB。
+## 手动
 
-## 状态定义
-- **已实测**：按当前产品版本完成真实连接、只读工具调用和拒绝写操作测试。
-- **待实测 / 待核实**：需要实际账号、客户端版本和官方文档验证。
-- **待设计**：需要实现平台专用插件、Webhook 或 RPA 流程。
-- **不支持**：没有可行且受支持的工具入口。
+| 工具 | 做法 | 把握 |
+|---|---|---|
+| 豆包电脑版 | “工作任务”模式 + 本地电脑，发通用话术 | 较高 |
+| DeepSeek | 用 Harness 桌面版发通用话术；普通聊天不行 | 较高 |
+| 字节 TRAE | 设置里添加 MCP，粘贴 `mcp-config` 输出；或发通用话术 | 待测 |
+| 千问 | 仅限能执行本地命令的桌面智能体形态（如 QwenWork、Qwen Code） | 待测 |
+| 影刀 RPA | 用“运行命令”类指令，见下 | 待测 |
+| 扣子 Coze | 云端环境访问不到家里电视；需要能调用本机命令的本地插件，本项目未提供 | 暂不支持 |
+| 腾讯元宝 | 未查到能执行本地命令的官方方式 | 暂不支持 |
+| 各家手机 App / 网页版 | 碰不到局域网设备 | 不支持 |
 
-## 验收流程
-1. 获取产品名称、客户端形态和版本。
-2. 查官方文档确认 MCP、工具调用、HTTP/Webhook 与本地网络能力。
-3. 测试连接与只读设备查询。
-4. 测试兼容性报告展示。
-5. 测试安装/卸载确认拦截：拒绝确认后不得执行写操作。
-6. 记录验证日期、版本和限制。
+## 影刀 RPA 流程
+1. 输入框让用户填电视 IP。
+2. 运行 `node desktop/cli.mjs connect <IP> --download-adb`（先弹窗征得同意下载）。
+3. 运行 `node desktop/cli.mjs plan`，弹窗显示结果让用户确认。
+4. 确认后运行 `node desktop/cli.mjs apply <IP>:5555 <planId>`。
+
+命令退出码非 0 表示失败，把错误文字显示给用户。
