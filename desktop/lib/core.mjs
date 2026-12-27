@@ -13,6 +13,40 @@ export const manifest = () => JSON.parse(fs.readFileSync(path.join(ROOT, 'apks.j
 
 export class UserError extends Error {}
 
+const rawBase = () => {
+  const m = manifest();
+  return process.env.JHKX_APK_BASE || `https://raw.githubusercontent.com/${m.repository}/${m.branch}`;
+};
+
+// 远端条目只接受：已知包名、相同签名、APK/ 下的路径、不含可注入 adb shell 的字符
+function trusted(a, local) {
+  return local.some((l) => l.package === a?.package && l.certSha256 === a.certSha256)
+    && typeof a.path === 'string' && a.path.startsWith('APK/') && !a.path.split(/[\\/]/).includes('..')
+    && /^[0-9a-f]{64}$/.test(a.sha256) && /^[\w.]+$/.test(a.activity)
+    && Number.isInteger(a.versionCode) && Number.isInteger(a.minSdk) && Array.isArray(a.abis);
+}
+
+/** 安装前取仓库里最新的清单，避免旧副本去下载已改名的安装包。取不到就用本地的。 */
+export async function latestApks() {
+  const local = manifest().apks;
+  try {
+    const url = process.env.JHKX_MANIFEST_URL || `${rawBase()}/apks.json`;
+    const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const remote = (await res.json()).apks.filter((a) => trusted(a, local));
+    if (!remote.length) throw new Error('远端清单无可用条目');
+    const key = (a) => `${a.package}|${a.abis.join(',')}`;
+    const merged = new Map(local.map((a) => [key(a), a]));
+    for (const a of remote) {
+      // 版本号不低于本地的才采用，绝不回退
+      if (!(merged.get(key(a))?.versionCode > a.versionCode)) merged.set(key(a), a);
+    }
+    return { apks: [...merged.values()], online: true };
+  } catch {
+    return { apks: local, online: false };
+  }
+}
+
 function run(file, args, timeout = 60000) {
   return new Promise((resolve) => {
     execFile(file, args, { timeout, maxBuffer: 8 << 20, windowsHide: true }, (err, stdout, stderr) => {
@@ -60,6 +94,9 @@ async function download(url, dest) {
   let res;
   try { res = await fetch(url, { signal: AbortSignal.timeout(15 * 60000) }); }
   catch (e) { throw new UserError(`下载失败（网络不通？可设置代理或手动下载）：${url}\n${e.cause?.message || e.message}`); }
+  if (res.status === 404) {
+    throw new UserError(`下载失败 HTTP 404：${url}\n仓库里的安装包可能刚换了版本。请过几分钟重新生成安装计划，并让用户重新确认；不要改装旧版本。`);
+  }
   if (!res.ok) throw new UserError(`下载失败 HTTP ${res.status}：${url}`);
   const tmp = `${dest}.part`;
   fs.writeFileSync(tmp, Buffer.from(await res.arrayBuffer()));
@@ -69,9 +106,7 @@ async function download(url, dest) {
 export const sha256 = (file) => createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 
 export function apkUrl(apk) {
-  const m = manifest();
-  const base = process.env.JHKX_APK_BASE || `https://raw.githubusercontent.com/${m.repository}/${m.branch}`;
-  return `${base}/${apk.path.split('/').map(encodeURIComponent).join('/')}`;
+  return `${rawBase()}/${apk.path.split('/').map(encodeURIComponent).join('/')}`;
 }
 
 /** 取得并校验 APK：优先本地仓库/缓存，否则下载。校验不过绝不返回。 */
@@ -211,11 +246,12 @@ const planId = (serial, apk) => createHash('sha256').update(`${serial}|${apk.sha
 /** 只读：生成给用户确认的安装计划。 */
 export async function plan(adb, serial) {
   const device = await pickDevice(adb, serial);
-  const apk = chooseApk(device);
+  const { apks, online } = await latestApks();
+  const apk = chooseApk(device, apks);
   const current = await installedVersion(adb, device.serial, apk.package);
   const action = current === null ? '安装' : current < apk.versionCode ? '更新' : current === apk.versionCode ? '重新安装' : '不可降级';
   return { planId: planId(device.serial, apk), device, apk, installedVersionCode: current, action,
-    summary: `${action} ${apk.label} ${apk.versionName}（${apk.package}）\n到 ${device.brand} ${device.model} [${device.serial}]，Android ${device.android}，${device.abis[0]}\n文件：${apk.path}\n来源：${apkUrl(apk)}\nSHA-256：${apk.sha256}${device.looksLikeTv ? '' : '\n注意：这台设备看起来不像电视，请确认没选错。'}` };
+    summary: `${action} ${apk.label} ${apk.versionName}（${apk.package}）\n到 ${device.brand} ${device.model} [${device.serial}]，Android ${device.android}，${device.abis[0]}\n文件：${apk.path}\n来源：${apkUrl(apk)}\nSHA-256：${apk.sha256}${device.looksLikeTv ? '' : '\n注意：这台设备看起来不像电视，请确认没选错。'}${online ? '' : '\n注意：没能联网检查最新版本，这里用的是本地清单，可能不是最新版。'}` };
 }
 
 const HINTS = {

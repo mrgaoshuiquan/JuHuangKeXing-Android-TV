@@ -9,7 +9,9 @@ import * as core from '../desktop/lib/core.mjs';
 
 const fake = path.join(core.ROOT, 'tests/fake-adb.mjs');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'jhkx-'));
-const env = { ...process.env, JHKX_ADB: fake, JHKX_HOME: path.join(tmp, 'jhkx'), HOME: tmp, USERPROFILE: tmp };
+// 测试不联网：清单地址指向本地内容
+const dataUrl = (apks) => `data:application/json,${encodeURIComponent(JSON.stringify({ apks }))}`;
+const env = { ...process.env, JHKX_MANIFEST_URL: dataUrl(core.manifest().apks), JHKX_ADB: fake, JHKX_HOME: path.join(tmp, 'jhkx'), HOME: tmp, USERPROFILE: tmp };
 const cli = (args, extra = {}) => spawnSync(process.execPath, [path.join(core.ROOT, 'desktop/cli.mjs'), ...args], { env: { ...env, ...extra }, encoding: 'utf8' });
 const posix = { skip: process.platform === 'win32' && '模拟 adb 需要类 Unix 系统' };
 
@@ -44,6 +46,23 @@ test('扫描能发现开放端口', async () => {
   await new Promise((r) => server.once('listening', r));
   assert.deepEqual(await core.scan({ hosts: ['127.0.0.1'], port: server.address().port }), ['127.0.0.1']);
   server.close();
+});
+
+test('采用远端新版，忽略旧版和不可信条目，离线用本地', async () => {
+  const local = core.manifest().apks;
+  const base = local[0];
+  const run = async (url) => {
+    process.env.JHKX_MANIFEST_URL = url;
+    try { return await core.latestApks(); } finally { delete process.env.JHKX_MANIFEST_URL; }
+  };
+  const pick = (r) => r.apks.find((a) => a.package === base.package && a.abis[0] === base.abis[0]);
+  const newer = { ...base, versionCode: base.versionCode + 1, path: 'APK/new.apk' };
+  assert.equal(pick(await run(dataUrl([newer]))).path, 'APK/new.apk');
+  for (const bad of [{ ...newer, certSha256: '0'.repeat(64) }, { ...newer, path: 'APK/../x.apk' },
+    { ...newer, activity: 'a;reboot' }, { ...base, versionCode: base.versionCode - 1, path: 'APK/old.apk' }]) {
+    assert.equal(pick(await run(dataUrl([bad]))).path, base.path);
+  }
+  assert.equal((await run('data:application/json,oops')).online, false);
 });
 
 test('未确认不安装', posix, () => {
