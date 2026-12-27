@@ -33,32 +33,32 @@
       "activity": "com.fongmi.android.tv.ui.activity.HomeActivity"
     },
     {
-      "path": "APK/老设备兼容 Android 5.0+/剧荒克星Lite安卓5-TV-arm32.apk",
+      "path": "APK/老设备兼容 Android 5.0+/剧荒克星Lite1.1.5安卓5-TV-arm32.apk",
       "package": "com.jhkx.android5.tv",
       "label": "剧荒克星Lite",
-      "versionName": "1.1.2",
-      "versionCode": 112,
+      "versionName": "1.1.5",
+      "versionCode": 115,
       "minSdk": 21,
       "abis": [
         "armeabi-v7a"
       ],
-      "size": 14226104,
-      "sha256": "4780cf5e41c735d7434e2026b8e925c75002befe56eab2c69e529cc6c4df35d2",
+      "size": 14274654,
+      "sha256": "3ce7eaec59e6937f65322fe08ce6d4d215700b4455b02eeac754e7ae16ac6115",
       "certSha256": "ef8386813278f59a2225ecf2649617f5578c4a04440bad09034044a36bd39954",
       "activity": "com.fongmi.android.tv.ui.activity.HomeActivity"
     },
     {
-      "path": "APK/老设备兼容 Android 5.0+/剧荒克星Lite安卓5-TV-arm64.apk",
+      "path": "APK/老设备兼容 Android 5.0+/剧荒克星Lite1.1.5安卓5-TV-arm64.apk",
       "package": "com.jhkx.android5.tv",
       "label": "剧荒克星Lite",
-      "versionName": "1.1.2",
-      "versionCode": 112,
+      "versionName": "1.1.5",
+      "versionCode": 115,
       "minSdk": 21,
       "abis": [
         "arm64-v8a"
       ],
-      "size": 13688136,
-      "sha256": "c6375aad148c45d2138c4c57bc58925369ae606dd1891a87d8c7c959a3edf884",
+      "size": 13736457,
+      "sha256": "871c486b14392012b55cc3fa9fa6bbfd15960dc363f16cc63c87d29420f0e6fd",
       "certSha256": "ef8386813278f59a2225ecf2649617f5578c4a04440bad09034044a36bd39954",
       "activity": "com.fongmi.android.tv.ui.activity.HomeActivity"
     }
